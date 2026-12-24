@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import exifr from 'exifr';
 import type { Analysis } from '../types';
 const MAX_SIZE = 25 * 1024 * 1024;
-const ACCEPTED = /\.(jpe?g|png|webp|gif|tiff?|heic|heif|avif|bmp|dng|cr2|nef|arw)$/i;
+const ACCEPTED = /\.(jpe?g|png|webp|gif|tiff?|heic|heif|avif|bmp|dng|cr2|nef|arw)$/i;\nconst PREVIEWABLE = /\.(jpe?g|png|webp|gif|bmp|avif)$/i;
 function clean(value: any): any {
   if (value instanceof Date) return value.toISOString();
   if (typeof value === 'bigint') return value.toString();
