@@ -1,29 +1,29 @@
 # IMGmeta
 
-A privacy-conscious image metadata inspector. Upload an image to inspect embedded camera details, capture timestamps, GPS coordinates and other metadata.
+A privacy-conscious image metadata inspector built with React, TypeScript, Vite, Express and ExifR.
 
 ## Features
 
-- Drag-and-drop image upload and metadata inspection.
-- Device make/model, lens, exposure, ISO, aperture and capture date when embedded.
-- GPS latitude/longitude with a Google Maps link when location tags exist.
-- Full parsed metadata view and JSON report export.
-- Supports common formats and many camera RAW formats through the metadata parser.
-- Uploads are held in memory and are not written to disk or stored in a database.
+- Drag-and-drop and file-picker image uploads.
+- Client-side file checks with a 25 MB limit and clear validation errors.
+- EXIF, TIFF, GPS, IPTC, XMP, ICC, JFIF and image-header metadata extraction.
+- Camera make/model, lens, exposure, ISO, dimensions and capture date summaries.
+- GPS coordinates with a Google Maps link when location tags exist.
+- Searchable full metadata table and JSON report export.
+- Responsive, keyboard-accessible interface with loading, error and empty states.
+- Image bytes are processed in memory; there is no image archive or database.
 
 ## Stack
 
-- React + TypeScript + Vite
+- React 18 + TypeScript + Vite
 - Node.js + Express
-- exifr for EXIF, GPS, IPTC and XMP parsing
+- exifr for metadata parsing
 - file-type for validating file signatures
-
-## Requirements
-
-- Node.js 20+
-- npm
+- Multer memory storage for temporary uploads
 
 ## Run locally
+
+Requirements: Node.js 20+ and npm.
 
 ```bash
 npm install
@@ -33,19 +33,28 @@ npm run dev
 Frontend: http://localhost:5173  
 API: http://localhost:4000
 
-## Production build
+The Vite dev server proxies `/api` requests to the local Express API.
+
+## Build
 
 ```bash
 npm run build
+npm run preview
 ```
 
-The API server is started separately with `npm run dev:server`. For production, deploy the Vite frontend and Express API as services and configure the frontend API base/proxy accordingly.
+## Deploy to Vercel
+
+The Vite frontend is built as a static site and the Express API is exposed through the Vercel Node function at `api/index.ts`. The rewrite in `vercel.json` forwards `/api/*` requests to that function. Connect the repository to Vercel and use the default Vite build settings:
+
+- Build command: `npm run build`
+- Output directory: `dist`
+- Install command: `npm install`
 
 ## Upload and privacy limits
 
 - Maximum upload size: 25 MB.
 - One image per request.
-- Server validates the detected file signature rather than trusting the filename or browser MIME type.
+- The server validates the detected file signature rather than trusting the filename or browser MIME type.
 - Image bytes are processed in memory; there is no image archive or database.
 - Metadata can be absent, removed or edited. EXIF is not proof of authenticity, device ownership or a person's location.
 - GPS coordinates can be sensitive. Only upload images you are authorized to inspect, and treat extracted location data carefully.
