@@ -3,7 +3,8 @@ import exifr from 'exifr';
 import type { Analysis } from '../types';
 
 const MAX_SIZE = 25 * 1024 * 1024;
-const ACCEPTED = /\.(jpe?g|png|webp|gif|tiff?|heic|heif|avif|bmp|dng|cr2|nef|arw)$/i;\nconst PREVIEWABLE_MIME = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/bmp', 'image/avif']);
+const ACCEPTED = /\.(jpe?g|png|webp|gif|tiff?|heic|heif|avif|bmp|dng|cr2|nef|arw)$/i;
+const PREVIEWABLE_MIME = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/bmp', 'image/avif']);
 const PREVIEWABLE = /\.(jpe?g|png|webp|gif|bmp|avif)$/i;
 
 function clean(value: any): any {
