@@ -11,15 +11,15 @@ A privacy-conscious image metadata inspector built with React, TypeScript, Vite,
 - GPS coordinates with a Google Maps link when location tags exist.
 - Searchable full metadata table and JSON report export.
 - Responsive, keyboard-accessible interface with loading, error and empty states.
-- Image bytes are processed in memory; there is no image archive or database.
+- Image bytes remain on the user's device; there is no image archive or database.
 
 ## Stack
 
 - React 18 + TypeScript + Vite
-- Node.js + Express
+- Browser-based metadata parsing with exifr
 - exifr for metadata parsing
 - file-type for validating file signatures
-- Multer memory storage for temporary uploads
+- No upload server or database is required
 
 ## Run locally
 
@@ -33,7 +33,7 @@ npm run dev
 Frontend: http://localhost:5173  
 API: http://localhost:4000
 
-The Vite dev server proxies `/api` requests to the local Express API.
+Metadata extraction runs in your browser; no API server is required.
 
 ## Build
 
@@ -44,7 +44,7 @@ npm run preview
 
 ## Deploy to Vercel
 
-The Vite frontend is built as a static site and the Express API is exposed through the Vercel Node function at `api/index.ts`. The rewrite in `vercel.json` forwards `/api/*` requests to that function. Connect the repository to Vercel and use the default Vite build settings:
+IMGmeta is a static React application. Metadata extraction runs locally in the browser, so no API server, database, environment variables, or upload endpoint is required. Connect the repository to Vercel and use the default Vite build settings:
 
 - Build command: `npm run build`
 - Output directory: `dist`
@@ -54,7 +54,7 @@ The Vite frontend is built as a static site and the Express API is exposed throu
 
 - Maximum upload size: 25 MB.
 - One image per request.
-- The server validates the detected file signature rather than trusting the filename or browser MIME type.
+- The image is parsed locally in the browser; no file is sent to a remote server.
 - Image bytes are processed in memory; there is no image archive or database.
 - Metadata can be absent, removed or edited. EXIF is not proof of authenticity, device ownership or a person's location.
 - GPS coordinates can be sensitive. Only upload images you are authorized to inspect, and treat extracted location data carefully.
