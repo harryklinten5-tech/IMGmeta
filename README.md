@@ -1,6 +1,6 @@
 # IMGmeta
 
-A privacy-conscious image metadata inspector built with React, TypeScript, Vite, Express and ExifR.
+A privacy-conscious image metadata inspector built with React, TypeScript, Vite and ExifR.
 
 ## Features
 
