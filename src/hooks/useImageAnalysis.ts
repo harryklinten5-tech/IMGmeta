@@ -3,7 +3,7 @@ import exifr from 'exifr';
 import type { Analysis } from '../types';
 
 const MAX_SIZE = 25 * 1024 * 1024;
-const ACCEPTED = /\.(jpe?g|png|webp|gif|tiff?|heic|heif|avif|bmp|dng|cr2|nef|arw)$/i;
+const ACCEPTED = /\.(jpe?g|png|webp|gif|tiff?|heic|heif|avif|bmp|dng|cr2|nef|arw)$/i;\nconst PREVIEWABLE_MIME = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/bmp', 'image/avif']);
 const PREVIEWABLE = /\.(jpe?g|png|webp|gif|bmp|avif)$/i;
 
 function clean(value: any): any {
@@ -31,7 +31,7 @@ export function useImageAnalysis() {
 
   const selectFile = useCallback((next?: File) => {
     if (!next) return;
-    if (!(next.type.startsWith('image/') || ACCEPTED.test(next.name))) {
+    if (!(ACCEPTED.test(next.name) || ['image/jpeg','image/png','image/webp','image/gif','image/tiff','image/heic','image/heif','image/avif','image/bmp'].includes(next.type))) {
       setFile(null); setResult(null); setPreviewUrl(''); setError('Choose a supported image file.'); return;
     }
     if (next.size > MAX_SIZE) {
@@ -43,7 +43,7 @@ export function useImageAnalysis() {
     setError('');
     setResult(null);
     setFile(next);
-    setPreviewUrl(PREVIEWABLE.test(next.name) ? URL.createObjectURL(next) : '');
+    setPreviewUrl(PREVIEWABLE.test(next.name) || PREVIEWABLE_MIME.has(next.type) ? URL.createObjectURL(next) : '');
   }, []);
 
   const analyze = useCallback(async () => {
