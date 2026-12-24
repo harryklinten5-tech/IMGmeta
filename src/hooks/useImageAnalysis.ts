@@ -1,7 +1,19 @@
 import { useCallback, useEffect, useState } from 'react';
+import exifr from 'exifr';
 import type { Analysis } from '../types';
 const MAX_SIZE = 25 * 1024 * 1024;
 const ACCEPTED = /\.(jpe?g|png|webp|gif|tiff?|heic|heif|avif|bmp|dng|cr2|nef|arw)$/i;
+function clean(value: any): any {
+  if (value instanceof Date) return value.toISOString();
+  if (typeof value === 'bigint') return value.toString();
+  if (Array.isArray(value)) return value.map(clean);
+  if (value && typeof value === 'object') {
+    if (ArrayBuffer.isView(value)) return Array.from(value as any);
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, clean(item)]));
+  }
+  if (typeof value === 'number' && !Number.isFinite(value)) return null;
+  return value;
+}
 export function useImageAnalysis() {
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState('');
@@ -21,17 +33,23 @@ export function useImageAnalysis() {
     if (!file || busy) return;
     setBusy(true); setError('');
     try {
-      const body = new FormData(); body.append('image', file);
-      const response = await fetch('/api/analyze', { method: 'POST', body });
-      const contentType = response.headers.get('content-type') || '';
-      const data = contentType.includes('application/json') ? await response.json() : null;
-      if (!response.ok) throw new Error(data?.error || `Analysis failed (HTTP ${response.status}). Please try again.`);
-      if (!data || !data.file || !data.metadata) throw new Error('The analysis service returned an unexpected response.');
-      setResult(data as Analysis);
+      const tags: any = await exifr.parse(file, { tiff: true, exif: true, gps: true, iptc: true, xmp: true, icc: true, jfif: true, ihdr: true, translateValues: true, reviveValues: true, sanitize: true });
+      const metadata = tags ? clean(tags) : {};
+      const latitude = typeof tags?.latitude === 'number' ? tags.latitude : null;
+      const longitude = typeof tags?.longitude === 'number' ? tags.longitude : null;
+      const gps = latitude !== null && longitude !== null ? { latitude, longitude, mapsUrl: `https://www.google.com/maps?q=${latitude},${longitude}` } : null;
+      const extension = file.name.includes('.') ? file.name.split('.').pop()!.toLowerCase() : 'image';
+      setResult({
+        id: crypto.randomUUID(),
+        file: { name: file.name, size: file.size, mimeType: file.type || 'application/octet-stream', extension },
+        summary: { make: tags?.Make ?? null, model: tags?.Model ?? null, software: tags?.Software ?? null, capturedAt: tags?.DateTimeOriginal ?? tags?.CreateDate ?? tags?.DateTimeCreated ?? null, width: tags?.ExifImageWidth ?? tags?.ImageWidth ?? tags?.width ?? null, height: tags?.ExifImageHeight ?? tags?.ImageHeight ?? tags?.height ?? null, orientation: tags?.Orientation ?? null, lens: tags?.LensModel ?? tags?.Lens ?? null, focalLength: tags?.FocalLength ?? null, aperture: tags?.FNumber ?? tags?.ApertureValue ?? null, iso: tags?.ISO ?? null, exposureTime: tags?.ExposureTime ?? null, flash: tags?.Flash ?? null },
+        gps, metadata, metadataFound: Object.keys(metadata).length > 0,
+        notice: 'Metadata is read directly from this file in your browser. It can be missing, stripped or edited and does not independently verify the device, capture time or location.'
+      });
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Could not analyze this image. Check your connection and try again.');
+      setError(cause instanceof Error ? 'Could not read metadata from this image. The file may be damaged or use an unsupported encoding.' : 'Could not analyze this image. Try another file.');
     } finally { setBusy(false); }
   }, [file, busy]);
   const reset = useCallback(() => { setFile(null); setResult(null); setError(''); setPreviewUrl(''); }, []);
-  return { file, previewUrl, result, error, busy, selectFile, analyze, reset, setError };
+  return { file, previewUrl, result, error, busy, selectFile, analyze, reset };
 }
