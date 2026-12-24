@@ -23,11 +23,11 @@ export function useImageAnalysis() {
   useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
   const selectFile = useCallback((next?: File) => {
     if (!next) return;
-    if (!(next.type.startsWith('image/') || ACCEPTED.test(next.name))) { setError('Choose a supported image file.'); return; }
-    if (next.size > MAX_SIZE) { setError('Image is too large. The maximum file size is 25 MB.'); return; }
-    if (next.size === 0) { setError('This file is empty. Choose another image.'); return; }
+    if (!(next.type.startsWith('image/') || ACCEPTED.test(next.name))) { setFile(null); setResult(null); setPreviewUrl(''); setError('Choose a supported image file.'); return; }
+    if (next.size > MAX_SIZE) { setFile(null); setResult(null); setPreviewUrl(''); setError('Image is too large. The maximum file size is 25 MB.'); return; }
+    if (next.size === 0) { setFile(null); setResult(null); setPreviewUrl(''); setError('This file is empty. Choose another image.'); return; }
     setError(''); setResult(null); setFile(next);
-    setPreviewUrl(next.type.startsWith('image/') ? URL.createObjectURL(next) : '');
+    setPreviewUrl(PREVIEWABLE.test(next.name) ? URL.createObjectURL(next) : '');
   }, []);
   const analyze = useCallback(async () => {
     if (!file || busy) return;
